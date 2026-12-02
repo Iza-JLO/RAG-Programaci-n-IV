@@ -5,3 +5,7 @@ psycopg[binary]
 qdrant-client
 python-multipart
 openai
+sentence-transformers
+pypdf
+cryptography
+jinja2

@@ -1,10 +1,40 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
 .pytest_cache/
+*.egg-info/
 .venv/
 venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Node.js
 node_modules/
 dist/
+
+# Logs
+*.log
+
+# Credentials and encryption keys
+*.pem
+*.key
+*.secret
+
+# Uploaded and processed documents
 storage/uploads/*
+!storage/uploads/.gitkeep
+
 storage/processed/*
+!storage/processed/.gitkeep
+
+# Operating system
+.DS_Store
+Thumbs.db

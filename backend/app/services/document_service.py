@@ -3,8 +3,11 @@ import uuid
 from pathlib import Path
 
 from fastapi import UploadFile, HTTPException
+from qdrant_client.models import Filter, FieldCondition, MatchValue
 
 from app.database.postgres.connection import get_postgres_connection
+from app.database.qdrant.connection import client
+from app.services.embedding_service import COLLECTION_NAME
 
 
 UPLOAD_DIR = Path("/app/storage/uploads")
@@ -13,7 +16,10 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 def upload_document(file: UploadFile):
     if not file.filename or Path(file.filename).suffix.lower() != ".pdf":
-        raise HTTPException(status_code=400, detail="Solamente se permiten archivos PDF.")
+        raise HTTPException(
+            status_code=400,
+            detail="Solamente se permiten archivos PDF."
+        )
 
     document_id = uuid.uuid4()
     filename = Path(file.filename).name
@@ -22,14 +28,22 @@ def upload_document(file: UploadFile):
     content = file.file.read()
 
     if not content:
-        raise HTTPException(status_code=400, detail="El archivo está vacío.")
+        raise HTTPException(
+            status_code=400,
+            detail="El archivo está vacío."
+        )
 
     if not content.startswith(b"%PDF-"):
-        raise HTTPException(status_code=400, detail="El archivo no parece ser un PDF válido.")
+        raise HTTPException(
+            status_code=400,
+            detail="El archivo no parece ser un PDF válido."
+        )
 
     file_hash = hashlib.sha256(content).hexdigest()
 
     try:
+        file_path.write_bytes(content)
+
         with get_postgres_connection() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -50,8 +64,6 @@ def upload_document(file: UploadFile):
                 )
 
                 document = cursor.fetchone()
-
-        file_path.write_bytes(content)
 
         return {
             "id": str(document[0]),
@@ -94,19 +106,51 @@ def delete_document(document_id: uuid.UUID):
     with get_postgres_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT file_path FROM documents WHERE id = %s",
+                """
+                SELECT file_path, processed_path
+                FROM documents
+                WHERE id = %s
+                """,
                 (document_id,),
             )
+
             document = cursor.fetchone()
 
             if document is None:
-                raise HTTPException(status_code=404, detail="Documento no encontrado.")
+                raise HTTPException(
+                    status_code=404,
+                    detail="Documento no encontrado."
+                )
 
+    if client.collection_exists(COLLECTION_NAME):
+        client.delete(
+            collection_name=COLLECTION_NAME,
+            points_selector=Filter(
+                must=[
+                    FieldCondition(
+                        key="document_id",
+                        match=MatchValue(value=str(document_id)),
+                    )
+                ]
+            ),
+            wait=True,
+        )
+
+    with get_postgres_connection() as connection:
+        with connection.cursor() as cursor:
             cursor.execute(
                 "DELETE FROM documents WHERE id = %s",
                 (document_id,),
             )
 
-    Path(document[0]).unlink(missing_ok=True)
+    file_path, processed_path = document
 
-    return {"message": "Documento eliminado correctamente."}
+    Path(file_path).unlink(missing_ok=True)
+
+    if processed_path:
+        Path(processed_path).unlink(missing_ok=True)
+
+    return {
+        "message": "Documento y sus datos asociados eliminados correctamente.",
+        "document_id": str(document_id),
+    }

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">R</div>
+                <div>
+                    <h2>RAG Platform</h2>
+                    <span>Document Intelligence</span>
+                </div>
+            </div>
+
+            <button class="new-chat-btn" id="new-chat-btn">
+                <span>＋</span> Nueva conversación
+            </button>
+
+            <div class="sidebar-section">
+                <p class="section-label">CONVERSACIONES</p>
+                <div id="conversation-list" class="conversation-list">
+                    <p class="empty-state">No hay conversaciones todavía.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator"></div>
+                <span>RAG Platform</span>
+                <span class="version">v1.0</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1 id="page-title">Asistente documental</h1>
+                    <p>Consulta tus documentos mediante inteligencia artificial.</p>
+                </div>
+
+                <button class="settings-btn" id="settings-btn">
+                    ⚙ Configuración
+                </button>
+            </header>
+
+            <section class="chat-container" id="chat-container">
+
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-icon">✦</div>
+                    <h2>¿En qué puedo ayudarte?</h2>
+                    <p>Haz preguntas sobre tus documentos y obtén respuestas basadas en su contenido.</p>
+
+                    <div class="suggestions">
+                        <button class="suggestion" data-message="Resume los documentos disponibles.">
+                            <strong>Resumir documentos</strong>
+                            <span>Obtén una visión general del contenido.</span>
+                        </button>
+
+                        <button class="suggestion" data-message="¿Cuáles son los temas principales de los documentos?">
+                            <strong>Identificar temas</strong>
+                            <span>Encuentra los conceptos más importantes.</span>
+                        </button>
+
+                        <button class="suggestion" data-message="Busca información relevante en mis documentos.">
+                            <strong>Buscar información</strong>
+                            <span>Encuentra respuestas específicas.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="messages" id="messages"></div>
+
+            </section>
+
+            <footer class="chat-footer">
+                <div class="input-wrapper">
+                    <textarea id="message-input" rows="1" placeholder="Escribe tu pregunta..."></textarea>
+                    <button id="send-btn" title="Enviar mensaje">➤</button>
+                </div>
+                <p class="disclaimer">Las respuestas se generan utilizando la información recuperada de tus documentos.</p>
+            </footer>
+
+        </main>
+
+        <aside class="right-panel">
+
+            <div class="panel-header">
+                <h2>Centro de documentos</h2>
+                <span class="panel-subtitle">Gestiona tu conocimiento</span>
+            </div>
+
+            <section class="panel-section">
+                <div class="section-heading">
+                    <h3>Documentos PDF</h3>
+                    <span id="document-count" class="count-badge">0</span>
+                </div>
+
+                <label class="upload-area" for="pdf-input">
+                    <div class="upload-icon">↑</div>
+                    <strong>Subir documento</strong>
+                    <span>Selecciona un archivo PDF</span>
+                    <small>Solo archivos PDF</small>
+                </label>
+
+                <input type="file" id="pdf-input" accept=".pdf,application/pdf" hidden>
+
+                <div id="document-list" class="document-list">
+                    <p class="empty-state">No hay documentos cargados.</p>
+                </div>
+            </section>
+
+            <section class="panel-section llm-status">
+                <div class="section-heading">
+                    <h3>Modelo de lenguaje</h3>
+                    <span class="status-pill" id="llm-status">Sin configurar</span>
+                </div>
+
+                <div class="model-info">
+                    <span class="model-icon">AI</span>
+                    <div>
+                        <strong id="llm-model">Ningún modelo activo</strong>
+                        <span id="llm-provider">Configura un proveedor</span>
+                    </div>
+                </div>
+
+                <button class="configure-btn" id="configure-llm-btn">
+                    Configurar modelo
+                </button>
+            </section>
+
+        </aside>
+
+    </div>
+
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <h2>Configuración del modelo</h2>
+                    <p>Conecta tu proveedor de inteligencia artificial.</p>
+                </div>
+                <button class="close-modal" data-close="settings-modal">×</button>
+            </div>
+
+            <form id="llm-form">
+                <label for="provider">Proveedor</label>
+                <select id="provider" required>
+                    <option value="lm_studio">LM Studio</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="gemini">Gemini</option>
+                    <option value="ollama">Ollama</option>
+                    <option value="custom">Personalizado</option>
+                </select>
+
+                <label for="base-url">Base URL</label>
+                <input type="url" id="base-url" placeholder="http://host.docker.internal:1234/v1">
+
+                <label for="model">Modelo</label>
+                <input type="text" id="model" placeholder="google/gemma-3n-e4b" required>
+
+                <label for="api-key">API Key</label>
+                <input type="password" id="api-key" placeholder="Introduce tu API key">
+
+                <button type="submit" class="primary-btn">Guardar configuración</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+</html>

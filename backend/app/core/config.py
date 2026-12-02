@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     QDRANT_URL: str = "http://qdrant:6333"
 
+    ENCRYPTION_KEY: str | None = None
+
     model_config = SettingsConfigDict(
         case_sensitive=False
     )
